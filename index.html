@@ -317,4 +317,1012 @@
                   就是你！請跟大家分享你的想法吧 ✨
                 </span>
               </div>
-              <p class="text-sm sm:text-
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                分享為什麼選擇
+                <span id="speaker-choice-badge" class="inline-block font-black px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 mx-0.5">
+                  ---
+                </span>
+                ？
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="speaker-exhausted-content" class="hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center shrink-0 text-lg">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <div>
+                <p class="font-black text-slate-800 text-sm sm:text-base">本輪所有人都已分享過囉！大家自由交流 💬</p>
+                <p class="text-xs text-slate-600 mt-0.5">所有在線成員皆已輪流分享完畢。</p>
+              </div>
+            </div>
+            <button id="btn-reshuffle-speakers" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0 self-start sm:self-center">
+              <i class="fa-solid fa-shuffle mr-1"></i> 重新洗牌抽籤池並抽一人
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結果對比卡片區 -->
+      <div class="space-y-4 mb-8">
+        <div class="p-5 rounded-2xl bg-white border-2 border-indigo-100 shadow-sm">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">A</span>
+              <p id="res-text-A" class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="res-pct-A" class="text-xl sm:text-2xl font-black text-indigo-600">0%</span>
+              <p class="text-xs font-bold text-slate-400"><span id="res-count-A">0</span> 票</p>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden my-3">
+            <div id="res-bar-A" class="bar-fill h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="pt-1">
+            <p class="text-xs font-bold text-slate-400 mb-1.5">選擇 A 的參加者：</p>
+            <div id="res-voters-A" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border-2 border-rose-100 shadow-sm">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">B</span>
+              <p id="res-text-B" class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="res-pct-B" class="text-xl sm:text-2xl font-black text-rose-600">0%</span>
+              <p class="text-xs font-bold text-slate-400"><span id="res-count-B">0</span> 票</p>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden my-3">
+            <div id="res-bar-B" class="bar-fill h-full bg-gradient-to-r from-rose-500 to-rose-600 rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="pt-1">
+            <p class="text-xs font-bold text-slate-400 mb-1.5">選擇 B 的參加者：</p>
+            <div id="res-voters-B" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下一題同步按鈕與準備狀態 -->
+      <div class="pt-2 border-t border-slate-200/70">
+        <button
+          id="btn-next-question"
+          type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 transition transform active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="btn-next-label">下一題</span>
+          <i class="fa-solid fa-arrow-right" id="btn-next-icon"></i>
+        </button>
+
+        <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span class="text-slate-600">準備進入下一題進度：</span>
+            <span class="text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+              已點擊 <span id="next-ready-count">0</span> / <span id="next-total-count">0</span> 人
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-amber-600">尚未點擊：</span>
+            <div id="next-pending-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2 text-center">所有在線參加者都按了「下一題」後，將自動同步跳轉！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 5：最終總結畫面 (Summary View) -->
+    <div id="view-summary" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-200 text-2xl">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold">全部 7 題已完成</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">最終選擇總回顧</h2>
+        <p class="text-sm text-slate-500 mt-1">看看大家在「當下享受」與「長遠未來」之間的價值觀分布！</p>
+      </div>
+
+      <div id="summary-list" class="space-y-4 mb-8"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-200/70">
+        <button
+          id="btn-replay-same-players"
+          type="button"
+          class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>原班人馬再玩一次</span>
+        </button>
+        <button
+          id="btn-reset-all-players"
+          type="button"
+          class="py-3.5 px-5 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-bold text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-trash-can"></i>
+          <span>清空所有玩家重新開始</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 彈跳視窗 (Modals) ==================== -->
+
+  <!-- 1. 切換 / 建立房間 Modal -->
+  <div id="modal-room" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-door-open text-indigo-600"></i> 切換或建立房間
+        </h3>
+        <button type="button" class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        輸入相同的「房間代碼」即可與朋友連線至同一個互動房間。預設共用大廳代碼為 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-indigo-600">LOBBY</code>。
+      </p>
+      <form id="form-room" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">房間代碼（英數字皆可）</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="input-room-code"
+              maxlength="12"
+              placeholder="例如：TEAM01"
+              class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold uppercase text-slate-800"
+              required
+            />
+            <button type="button" id="btn-random-room" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-dice"></i> 隨機產生
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-join-default-lobby" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+            回到預設大廳
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+            確認進入房間
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 成員管理 / 剔除離線玩家 Modal -->
+  <div id="modal-players" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-users-gear text-amber-500"></i> 房間成員管理
+        </h3>
+        <button type="button" class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        若活動現場有參加者中途關閉網頁或離線，可在此將其「移除」，避免系統一直等待該位玩家作答或點擊下一題。
+      </p>
+      <div id="modal-player-list" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+      <div class="mt-5 pt-3 border-t border-slate-100 text-right">
+        <button type="button" class="btn-close-modal px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold cursor-pointer">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 重置進度確認 Modal -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> 重置房間進度
+        </h3>
+        <button type="button" class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+        請選擇您要執行的重置方式（此操作會即時同步影響目前房間內的所有人）：
+      </p>
+      <div class="space-y-3">
+        <button id="btn-confirm-soft-reset" type="button" class="w-full text-left p-4 rounded-2xl border-2 border-indigo-100 hover:border-indigo-400 bg-indigo-50/40 transition cursor-pointer">
+          <p class="font-bold text-indigo-700 text-sm">1. 保留名單，回到等待大廳重玩</p>
+          <p class="text-xs text-slate-500 mt-0.5">清空所有人的作答紀錄與抽籤紀錄，但保留目前在線參加者名單。</p>
+        </button>
+        <button id="btn-confirm-hard-reset" type="button" class="w-full text-left p-4 rounded-2xl border-2 border-rose-100 hover:border-rose-400 bg-rose-50/40 transition cursor-pointer">
+          <p class="font-bold text-rose-700 text-sm">2. 徹底清空所有玩家與紀錄</p>
+          <p class="text-xs text-slate-500 mt-0.5">移除所有參加者與歷史紀錄，所有人需重新輸入暱稱加入。</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Toast 提示訊息 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. 內建 7 道題目
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "忙了一整天，晚上回家又累又餓，明天還有重要工作。",
+        optionA: "現在有一碗熱騰騰的紅豆湯，吃完好好休息，明天再說。",
+        optionB: "忍住現在的享受，花時間準備一件對未來很重要的事。"
+      },
+      {
+        id: 2,
+        question: "公司有兩個職位讓你選擇，薪水與工作內容各有不同。",
+        optionA: "薪水多 8,000 元，但工作比較重複，發展空間有限。",
+        optionB: "薪水少 8,000 元，但能學到新技能，未來有更多發展機會。"
+      },
+      {
+        id: 3,
+        question: "你存了一筆錢，原本打算作為未來的重要預備金，最近卻很想買一樣東西。",
+        optionA: "買下期待很久的東西，享受現在的生活。",
+        optionB: "繼續存著，讓未來遇到需要時有更多選擇。"
+      },
+      {
+        id: 4,
+        question: "週末終於有一天完全空閒，剛好有兩個邀約。",
+        optionA: "和朋友去期待已久的旅行或聚餐，放鬆一下。",
+        optionB: "留下時間陪伴家人，或完成一直想做卻沒做的事情。"
+      },
+      {
+        id: 5,
+        question: "朋友突然找你幫忙，但你原本已經安排好自己的重要事情。",
+        optionA: "先幫朋友解決問題，自己的事延後再處理。",
+        optionB: "按照原定計畫完成自己的事，再找時間幫朋友。"
+      },
+      {
+        id: 6,
+        question: "有一個重要的聚會或活動，剛好和你期待已久的休閒安排撞期。",
+        optionA: "選擇自己期待已久的休閒活動。",
+        optionB: "選擇參加重要的聚會。"
+      },
+      {
+        id: 7,
+        question: "如果現在有兩份禮物讓你選，你只能拿一份。",
+        optionA: "一份價值 5,000 元、今天就可以帶回家的禮物。",
+        optionB: "一份價值無法立即估算，但可能對未來人生有重大幫助的機會。"
+      }
+    ];
+
+    // 2. Firebase 初始化與狀態管理
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwveCtara3LX3WOnXxwzTVNu88HKPU7cw",
+      authDomain: "value-voting-game.firebaseapp.com",
+      projectId: "value-voting-game",
+      storageBucket: "value-voting-game.firebasestorage.app",
+      messagingSenderId: "46345622239",
+      appId: "1:46345622239:web:a25ee15698e57ad346cf6a",
+      measurementId: "G-LKJBJD3DGE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let participantId = sessionStorage.getItem('vote_participant_id');
+    if (!participantId) {
+      participantId = 'p_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+      sessionStorage.setItem('vote_participant_id', participantId);
+    }
+
+    function getInitialRoomCode() {
+      const hash = window.location.hash.replace('#', '').trim().toUpperCase();
+      return hash && /^[A-Z0-9_-]{1,12}$/.test(hash) ? hash : 'LOBBY';
+    }
+
+    let currentRoomCode = getInitialRoomCode();
+    let roomState = {
+      status: 'lobby',
+      currentQuestionIndex: 0,
+      nextReadyIds: [],
+      pickedSpeakers: [],
+      speakerByQuestion: {}
+    };
+    let playersMap = {};
+    let answersMap = {};
+    let unsubRoom = null;
+    let unsubPlayers = null;
+    let unsubAnswers = null;
+    let isAdvancingQuestion = false;
+    let isDrawingSpeaker = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const container = $('toast-container');
+      const el = document.createElement('div');
+      const colorMap = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `${colorMap[type] || colorMap.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold animate-enter pointer-events-auto`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function showConnectionError(err) {
+      console.error('Firebase 連線或權限錯誤：', err);
+      $('conn-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+      $('loading-status-text').textContent = '連線同步異常';
+      const errBox = $('loading-error-text');
+      const code = err?.code || '';
+      let hint = err?.message || '無法連線至 Firebase';
+      if (code === 'auth/configuration-not-found' || code === 'auth/admin-restricted-operation') {
+        hint = '尚未在 Firebase Console 的 Authentication → Sign-in method 啟用「匿名（Anonymous）」登入。';
+      } else if (code === 'permission-denied') {
+        hint = 'Firestore 安全規則拒絕存取，請確認 Firestore 已建立且規則允許讀寫。';
+      } else if (code === 'unavailable') {
+        hint = '目前無法連線至 Firestore 伺服器，請確認 Firestore Database 是否已建立。';
+      }
+      errBox.textContent = `錯誤原因：${hint}${code ? ` (${code})` : ''}`;
+      errBox.classList.remove('hidden');
+      showToast('連線同步異常，請檢查 Firebase 設定', 'error');
+    }
+
+    function getRoomDocRef(roomCode = currentRoomCode) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
+    }
+    function getPlayersColRef(roomCode = currentRoomCode) {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players');
+    }
+    function getAnswersColRef(roomCode = currentRoomCode) {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'answers');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function switchView(viewName) {
+      ['view-loading', 'view-join', 'view-lobby', 'view-question', 'view-results', 'view-summary'].forEach((id) => {
+        $(id).classList.add('hidden');
+      });
+      $(`view-${viewName}`).classList.remove('hidden');
+    }
+
+    function getActivePlayers() {
+      return Object.entries(playersMap)
+        .map(([id, data]) => ({ id, ...data }))
+        .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    function renderAll() {
+      $('display-room-code').textContent = currentRoomCode;
+      $('join-room-label').textContent = currentRoomCode;
+      window.history.replaceState(null, '', `#${currentRoomCode}`);
+
+      const activePlayers = getActivePlayers();
+      const me = playersMap[participantId];
+
+      if (me) {
+        $('btn-manage-players').classList.remove('hidden');
+        $('btn-manage-players').classList.add('flex');
+        $('header-player-count').textContent = activePlayers.length;
+      } else {
+        $('btn-manage-players').classList.add('hidden');
+        $('btn-manage-players').classList.remove('flex');
+      }
+
+      if (!me) {
+        $('join-preview-count').textContent = activePlayers.length;
+        const previewList = $('join-preview-list');
+        if (activePlayers.length === 0) {
+          previewList.innerHTML = '<span class="text-xs text-slate-400">目前尚無人在線，成為第一位加入者吧！</span>';
+        } else {
+          previewList.innerHTML = activePlayers.map((p) =>
+            `<span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">${escapeHtml(p.name)}</span>`
+          ).join('');
+        }
+        switchView('join');
+        return;
+      }
+
+      if (roomState.status === 'lobby') {
+        renderLobby(activePlayers, me);
+        switchView('lobby');
+      } else if (roomState.status === 'question') {
+        renderQuestion(activePlayers);
+        switchView('question');
+      } else if (roomState.status === 'results') {
+        renderResults(activePlayers);
+        switchView('results');
+      } else if (roomState.status === 'summary') {
+        renderSummary(activePlayers);
+        switchView('summary');
+      }
+
+      if (!$('modal-players').classList.contains('hidden')) {
+        renderPlayersModal(activePlayers);
+      }
+    }
+
+    function renderLobby(activePlayers, me) {
+      $('lobby-my-name').textContent = me.name;
+      $('lobby-player-count').textContent = activePlayers.length;
+      const grid = $('lobby-player-grid');
+      grid.innerHTML = activePlayers.map((p) => {
+        const isMe = p.id === participantId;
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-white border ${isMe ? 'border-indigo-300 shadow-xs' : 'border-slate-200/80'}">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(p.name)}</span>
+            ${isMe ? '<span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 shrink-0">我</span>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      const startBtn = $('btn-start-game');
+      startBtn.disabled = activePlayers.length === 0;
+      startBtn.classList.toggle('opacity-50', activePlayers.length === 0);
+    }
+
+    function renderQuestion(activePlayers) {
+      const qIdx = roomState.currentQuestionIndex || 0;
+      const q = QUESTIONS[qIdx] || QUESTIONS[0];
+      const total = activePlayers.length;
+
+      $('q-badge').textContent = `第 ${qIdx + 1} / ${QUESTIONS.length} 題`;
+      $('q-progress-bar').style.width = `${((qIdx + 1) / QUESTIONS.length) * 100}%`;
+      $('q-title').textContent = q.question;
+      $('text-choice-A').textContent = q.optionA;
+      $('text-choice-B').textContent = q.optionB;
+
+      const myAns = answersMap[qIdx]?.[participantId] || null;
+      const btnA = $('btn-choice-A');
+      const btnB = $('btn-choice-B');
+      const badgeA = $('badge-choice-A');
+      const badgeB = $('badge-choice-B');
+
+      btnA.className = 'option-card group text-left p-5 sm:p-6 rounded-2xl border-2 bg-white focus:outline-none cursor-pointer relative overflow-hidden ' +
+        (myAns === 'A' ? 'border-indigo-600 ring-4 ring-indigo-500/15 bg-indigo-50/30' : 'border-slate-200 hover:border-indigo-400');
+      btnB.className = 'option-card group text-left p-5 sm:p-6 rounded-2xl border-2 bg-white focus:outline-none cursor-pointer relative overflow-hidden ' +
+        (myAns === 'B' ? 'border-rose-600 ring-4 ring-rose-500/15 bg-rose-50/30' : 'border-slate-200 hover:border-rose-400');
+
+      badgeA.className = 'w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center shrink-0 transition-colors ' +
+        (myAns === 'A' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white');
+      badgeB.className = 'w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center shrink-0 transition-colors ' +
+        (myAns === 'B' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white');
+
+      $('check-choice-A').classList.toggle('hidden', myAns !== 'A');
+      $('check-choice-B').classList.toggle('hidden', myAns !== 'B');
+
+      const qAnswers = answersMap[qIdx] || {};
+      const answeredPlayers = activePlayers.filter((p) => qAnswers[p.id] === 'A' || qAnswers[p.id] === 'B');
+      const pendingPlayers = activePlayers.filter((p) => qAnswers[p.id] !== 'A' && qAnswers[p.id] !== 'B');
+
+      $('q-answered-count').textContent = answeredPlayers.length;
+      $('q-total-count').textContent = total;
+
+      $('q-answered-list').innerHTML = answeredPlayers.length
+        ? answeredPlayers.map((p) => `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">${escapeHtml(p.name)}</span>`).join('')
+        : '<span class="text-slate-400">尚無人作答</span>';
+
+      $('q-pending-list').innerHTML = pendingPlayers.length
+        ? pendingPlayers.map((p) => `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">${escapeHtml(p.name)}</span>`).join('')
+        : '<span class="text-emerald-600 font-bold">全員已完成！</span>';
+
+      if (total > 0 && pendingPlayers.length === 0) {
+        ensureSpeakerPickedAndShowResults(qIdx, activePlayers);
+      }
+    }
+
+    async function ensureSpeakerPickedAndShowResults(qIdx, activePlayers) {
+      const existingSpeakerId = roomState.speakerByQuestion?.[String(qIdx)];
+      if (existingSpeakerId || isDrawingSpeaker) {
+        if (roomState.status !== 'results') {
+          await updateDoc(getRoomDocRef(), { status: 'results', nextReadyIds: [] }).catch((err) => console.error(err));
+        }
+        return;
+      }
+
+      isDrawingSpeaker = true;
+      try {
+        await runTransaction(db, async (tx) => {
+          const roomSnap = await tx.get(getRoomDocRef());
+          if (!roomSnap.exists()) return;
+          const data = roomSnap.data();
+          const mapByQ = { ...(data.speakerByQuestion || {}) };
+          if (mapByQ[String(qIdx)]) {
+            tx.update(getRoomDocRef(), { status: 'results' });
+            return;
+          }
+
+          const pickedSet = new Set(data.pickedSpeakers || []);
+          const activeIds = activePlayers.map((p) => p.id);
+          const eligible = activeIds.filter((id) => !pickedSet.has(id));
+
+          let chosenId = null;
+          let updatedPicked = Array.from(pickedSet);
+          if (eligible.length > 0) {
+            chosenId = eligible[Math.floor(Math.random() * eligible.length)];
+            updatedPicked.push(chosenId);
+          }
+
+          mapByQ[String(qIdx)] = chosenId || 'EXHAUSTED';
+          tx.update(getRoomDocRef(), {
+            status: 'results',
+            nextReadyIds: [],
+            pickedSpeakers: updatedPicked,
+            speakerByQuestion: mapByQ
+          });
+        });
+      } catch (err) {
+        console.error('抽籤失敗：', err);
+      } finally {
+        isDrawingSpeaker = false;
+      }
+    }
+
+    function renderResults(activePlayers) {
+      const qIdx = roomState.currentQuestionIndex || 0;
+      const q = QUESTIONS[qIdx] || QUESTIONS[0];
+      const qAnswers = answersMap[qIdx] || {};
+
+      $('res-badge').textContent = `第 ${qIdx + 1} / ${QUESTIONS.length} 題 · 投票結果`;
+      $('res-title').textContent = q.question;
+      $('res-text-A').textContent = q.optionA;
+      $('res-text-B').textContent = q.optionB;
+
+      const votersA = activePlayers.filter((p) => qAnswers[p.id] === 'A');
+      const votersB = activePlayers.filter((p) => qAnswers[p.id] === 'B');
+      const totalVotes = votersA.length + votersB.length;
+      const pctA = totalVotes > 0 ? Math.round((votersA.length / totalVotes) * 100) : 0;
+      const pctB = totalVotes > 0 ? 100 - pctA : 0;
+
+      $('res-count-A').textContent = votersA.length;
+      $('res-count-B').textContent = votersB.length;
+      $('res-pct-A').textContent = `${pctA}%`;
+      $('res-pct-B').textContent = `${pctB}%`;
+
+      requestAnimationFrame(() => {
+        $('res-bar-A').style.width = `${pctA}%`;
+        $('res-bar-B').style.width = `${pctB}%`;
+      });
+
+      $('res-voters-A').innerHTML = votersA.length
+        ? votersA.map((p) => `<span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">${escapeHtml(p.name)}</span>`).join('')
+        : '<span class="text-xs text-slate-400">無人選擇 A</span>';
+
+      $('res-voters-B').innerHTML = votersB.length
+        ? votersB.map((p) => `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">${escapeHtml(p.name)}</span>`).join('')
+        : '<span class="text-xs text-slate-400">無人選擇 B</span>';
+
+      const pickedSet = new Set(roomState.pickedSpeakers || []);
+      const sharedCount = activePlayers.filter((p) => pickedSet.has(p.id)).length;
+      $('speaker-pool-progress').textContent = `已分享過：${sharedCount} / ${activePlayers.length} 人`;
+
+      const speakerId = roomState.speakerByQuestion?.[String(qIdx)];
+      const speakerPlayer = speakerId && speakerId !== 'EXHAUSTED' ? playersMap[speakerId] : null;
+
+      if (speakerPlayer) {
+        $('speaker-selected-content').classList.remove('hidden');
+        $('speaker-exhausted-content').classList.add('hidden');
+        $('speaker-name').textContent = speakerPlayer.name;
+        $('speaker-is-me-badge').classList.toggle('hidden', speakerId !== participantId);
+
+        const choice = qAnswers[speakerId];
+        if (choice === 'A') {
+          $('speaker-choice-badge').textContent = `選項 A：${q.optionA}`;
+        } else if (choice === 'B') {
+          $('speaker-choice-badge').textContent = `選項 B：${q.optionB}`;
+        } else {
+          $('speaker-choice-badge').textContent = '本題選項';
+        }
+      } else {
+        $('speaker-selected-content').classList.add('hidden');
+        $('speaker-exhausted-content').classList.remove('hidden');
+      }
+
+      const isLast = qIdx >= QUESTIONS.length - 1;
+      $('btn-next-label').textContent = isLast ? '查看最終總結' : '下一題';
+      $('btn-next-icon').className = isLast ? 'fa-solid fa-trophy' : 'fa-solid fa-arrow-right';
+
+      const readySet = new Set(roomState.nextReadyIds || []);
+      const readyPlayers = activePlayers.filter((p) => readySet.has(p.id));
+      const pendingPlayers = activePlayers.filter((p) => !readySet.has(p.id));
+
+      $('next-ready-count').textContent = readyPlayers.length;
+      $('next-total-count').textContent = activePlayers.length;
+
+      const btnNext = $('btn-next-question');
+      const iAmReady = readySet.has(participantId);
+      btnNext.disabled = iAmReady;
+      btnNext.classList.toggle('opacity-60', iAmReady);
+      if (iAmReady) {
+        $('btn-next-label').textContent = `已按下，等待其他人（${readyPlayers.length}/${activePlayers.length}）...`;
+      }
+
+      $('next-pending-list').innerHTML = pendingPlayers.length
+        ? pendingPlayers.map((p) => `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">${escapeHtml(p.name)}</span>`).join('')
+        : '<span class="text-emerald-600 font-bold">全員已準備！</span>';
+
+      if (activePlayers.length > 0 && pendingPlayers.length === 0 && !isAdvancingQuestion) {
+        advanceToNextStage(qIdx);
+      }
+    }
+
+    async function advanceToNextStage(currentIdx) {
+      isAdvancingQuestion = true;
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(getRoomDocRef());
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.status !== 'results' || (data.currentQuestionIndex || 0) !== currentIdx) return;
+
+          if (currentIdx + 1 >= QUESTIONS.length) {
+            tx.update(getRoomDocRef(), { status: 'summary', nextReadyIds: [] });
+          } else {
+            tx.update(getRoomDocRef(), {
+              status: 'question',
+              currentQuestionIndex: currentIdx + 1,
+              nextReadyIds: []
+            });
+          }
+        });
+      } catch (err) {
+        console.error('切換下一題失敗：', err);
+      } finally {
+        isAdvancingQuestion = false;
+      }
+    }
+
+    function renderSummary(activePlayers) {
+      const list = $('summary-list');
+      list.innerHTML = QUESTIONS.map((q, idx) => {
+        const qAns = answersMap[idx] || {};
+        const vA = activePlayers.filter((p) => qAns[p.id] === 'A');
+        const vB = activePlayers.filter((p) => qAns[p.id] === 'B');
+        const total = vA.length + vB.length;
+        const pA = total > 0 ? Math.round((vA.length / total) * 100) : 0;
+        const pB = total > 0 ? 100 - pA : 0;
+        const spId = roomState.speakerByQuestion?.[String(idx)];
+        const spName = spId && spId !== 'EXHAUSTED' ? playersMap[spId]?.name : null;
+
+        return `
+          <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">第 ${idx + 1} 題</span>
+              ${spName ? `<span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">🎤 分享者：${escapeHtml(spName)}</span>` : ''}
+            </div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${escapeHtml(q.question)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+                <div class="flex justify-between font-black text-indigo-700 mb-1">
+                  <span>A · ${pA}% (${vA.length}票)</span>
+                </div>
+                <p class="text-slate-700 mb-1.5">${escapeHtml(q.optionA)}</p>
+                <p class="text-slate-500">${vA.length ? vA.map((p) => escapeHtml(p.name)).join('、') : '無人選擇'}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100">
+                <div class="flex justify-between font-black text-rose-700 mb-1">
+                  <span>B · ${pB}% (${vB.length}票)</span>
+                </div>
+                <p class="text-slate-700 mb-1.5">${escapeHtml(q.optionB)}</p>
+                <p class="text-slate-500">${vB.length ? vB.map((p) => escapeHtml(p.name)).join('、') : '無人選擇'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlayersModal(activePlayers) {
+      const pickedSet = new Set(roomState.pickedSpeakers || []);
+      $('modal-player-list').innerHTML = activePlayers.map((p) => {
+        const isMe = p.id === participantId;
+        const shared = pickedSet.has(p.id);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(p.name)}</span>
+              ${isMe ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">自己</span>' : ''}
+              ${shared ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🎤 已分享過</span>' : ''}
+            </div>
+            <button type="button" data-remove-id="${p.id}" class="btn-remove-player px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer shrink-0">
+              移除
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-remove-player').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.getAttribute('data-remove-id');
+          try {
+            await deleteDoc(doc(getPlayersColRef(), targetId));
+            showToast('已移除該成員', 'info');
+          } catch (err) {
+            showConnectionError(err);
+          }
+        });
+      });
+    }
+
+    async function subscribeToRoom(roomCode) {
+      if (unsubRoom) unsubRoom();
+      if (unsubPlayers) unsubPlayers();
+      if (unsubAnswers) unsubAnswers();
+
+      playersMap = {};
+      answersMap = {};
+      isAdvancingQuestion = false;
+      isDrawingSpeaker = false;
+
+      const roomRef = getRoomDocRef(roomCode);
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          await setDoc(roomRef, {
+            status: 'lobby',
+            currentQuestionIndex: 0,
+            nextReadyIds: [],
+            pickedSpeakers: [],
+            speakerByQuestion: {},
+            createdAt: Date.now()
+          });
+        }
+      } catch (err) {
+        showConnectionError(err);
+        return;
+      }
+
+      unsubRoom = onSnapshot(roomRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const d = docSnap.data();
+          roomState = {
+            status: d.status || 'lobby',
+            currentQuestionIndex: d.currentQuestionIndex || 0,
+            nextReadyIds: Array.isArray(d.nextReadyIds) ? d.nextReadyIds : [],
+            pickedSpeakers: Array.isArray(d.pickedSpeakers) ? d.pickedSpeakers : [],
+            speakerByQuestion: d.speakerByQuestion || {}
+          };
+        }
+        renderAll();
+      }, showConnectionError);
+
+      unsubPlayers = onSnapshot(getPlayersColRef(roomCode), (querySnap) => {
+        const nextMap = {};
+        querySnap.forEach((d) => {
+          nextMap[d.id] = d.data();
+        });
+        playersMap = nextMap;
+        renderAll();
+      }, showConnectionError);
+
+      unsubAnswers = onSnapshot(getAnswersColRef(roomCode), (querySnap) => {
+        const nextAns = {};
+        querySnap.forEach((d) => {
+          nextAns[Number(d.id)] = d.data();
+        });
+        answersMap = nextAns;
+        renderAll();
+      }, showConnectionError);
+    }
+
+    async function switchRoom(newCode) {
+      const clean = (newCode || 'LOBBY').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12) || 'LOBBY';
+      if (clean === currentRoomCode) return;
+      currentRoomCode = clean;
+      $('display-room-code').textContent = currentRoomCode;
+      await subscribeToRoom(currentRoomCode);
+      showToast(`已切換至房間：${currentRoomCode}`, 'info');
+    }
+
+    async function performSoftReset() {
+      try {
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          await deleteDoc(doc(getAnswersColRef(), String(i))).catch(() => {});
+        }
+        await updateDoc(getRoomDocRef(), {
+          status: 'lobby',
+          currentQuestionIndex: 0,
+          nextReadyIds: [],
+          pickedSpeakers: [],
+          speakerByQuestion: {}
+        });
+        $('modal-reset').classList.add('hidden');
+        showToast('已保留名單並回到等待大廳', 'success');
+      } catch (err) {
+        showConnectionError(err);
+      }
+    }
+
+    async function performHardReset() {
+      try {
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          await deleteDoc(doc(getAnswersColRef(), String(i))).catch(() => {});
+        }
+        const activePlayers = getActivePlayers();
+        for (const p of activePlayers) {
+          await deleteDoc(doc(getPlayersColRef(), p.id)).catch(() => {});
+        }
+        await setDoc(getRoomDocRef(), {
+          status: 'lobby',
+          currentQuestionIndex: 0,
+          nextReadyIds: [],
+          pickedSpeakers: [],
+          speakerByQuestion: {},
+          createdAt: Date.now()
+        });
+        $('modal-reset').classList.add('hidden');
+        showToast('已徹底清空所有玩家與紀錄', 'success');
+      } catch (err) {
+        showConnectionError(err);
+      }
+    }
+
+    // 事件綁定
+    $('form-join').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nick = $('input-nickname').value.trim();
+      if (!nick) return;
+      try {
+        await setDoc(doc(getPlayersColRef(), participantId), {
+          name: nick,
+          joinedAt: Date.now()
+        });
+        showToast(`歡迎加入，${nick}！`, 'success');
+      } catch (err) {
+        showConnectionError(err);
+      }
+    });
+
+    $('btn-leave-room').addEventListener('click', async () => {
+      try {
+        await deleteDoc(doc(getPlayersColRef(), participantId));
+        showToast('已退出目前房間', 'info');
+      } catch (err) {
+        showConnectionError(err);
+      }
+    });
+
+    $('btn-start-game').addEventListener('click', async () => {
+      try {
+        await updateDoc(getRoomDocRef(), {
+          status: 'question',
+          currentQuestionIndex: 0,
+          nextReadyIds: [],
+          pickedSpeakers: [],
+          speakerByQuestion: {}
+        });
+      } catch (err) {
+        showConnectionError(err);
+      }
+    });
+
+    ['A', 'B'].forEach((choice) => {
+      $(`btn-choice-${choice}`).addEventListener('click', async () => {
+        const qIdx = roomState.currentQuestionIndex || 0;
+        try {
+          await setDoc(doc(getAnswersColRef(), String(qIdx)), {
+            [participantId]: choice
+          }, { merge: true });
+        } catch (err) {
+          showConnectionError(err);
+        }
+      });
+    });
+
+    $('btn-next-question').addEventListener('click', async () => {
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(getRoomDocRef());
+          if (!snap.exists()) return;
+          const list = Array.isArray(snap.data().nextReadyIds) ? snap.data().nextReadyIds : [];
+          if (!list.includes(participantId)) {
+            list.push(participantId);
+            tx.update(getRoomDocRef(), { nextReadyIds: list });
+          }
+        });
+      } catch (err) {
+        showConnectionError(err);
+      }
+    });
+
+    $('btn-reshuffle-speakers').addEventListener('click', async () => {
+      const qIdx = roomState.currentQuestionIndex || 0;
+      const activeIds = getActivePlayers().map((p) => p.id);
+      if (activeIds.length === 0) return;
+      const chosenId = activeIds[Math.floor(Math.random() * activeIds.length)];
+      try {
+        await updateDoc(getRoomDocRef(), {
+          pickedSpeakers: [chosenId],
+          [`speakerByQuestion.${qIdx}`]: chosenId
+        });
+        showToast('已重新洗牌抽籤池並抽出新分享者！', 'success');
+      } catch (err) {
+        showConnectionError(err);
+      }
+    });
+
+    // Modal 控制
+    $('btn-room-modal').addEventListener('click', () => {
+      $('input-room-code').value = currentRoomCode;
+      $('modal-room').classList.remove('hidden');
+    });
+    $('btn-random-room').addEventListener('click', () => {
+      $('input-room-code').value = 'V' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    });
+    $('btn-join-default-lobby').addEventListener('click', async () => {
+      $('modal-room').classList.add('hidden');
+      await switchRoom('LOBBY');
+    });
+    $('form-room').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('modal-room').classList.add('hidden');
+      await switchRoom($('input-room-code').value);
+    });
+
+    $('btn-manage-players').addEventListener('click', () => {
+      renderPlayersModal(getActivePlayers());
+      $('modal-players').classList.remove('hidden');
+    });
+
+    $('btn-reset-modal').addEventListener('click', () => {
+      $('modal-reset').classList.remove('hidden');
+    });
+    $('btn-confirm-soft-reset').addEventListener('click', performSoftReset);
+    $('btn-confirm-hard-reset').addEventListener('click', performHardReset);
+    $('btn-replay-same-players').addEventListener('click', performSoftReset);
+    $('btn-reset-all-players').addEventListener('click', performHardReset);
+
+    document.querySelectorAll('.btn-close-modal').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ['modal-room', 'modal-players', 'modal-reset'].forEach((id) => $(id).classList.add('hidden'));
+      });
+    });
+
+    // 啟動匿名登入與即時同步
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        $('conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        $('loading-error-text').classList.add('hidden');
+        await subscribeToRoom(currentRoomCode);
+      } else {
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (err) {
+          showConnectionError(err);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
