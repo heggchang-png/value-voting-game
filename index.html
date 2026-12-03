@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>價值觀二選一 · 即時多人互動投票</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fdf2f8 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .option-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.18);
+    }
+    .option-card:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .bar-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800 flex flex-col">
+
+  <!-- 頂部狀態與房間控制列 -->
+  <header class="w-full sticky top-0 z-30 glass-card border-b border-slate-200/70 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-scale-balanced text-sm"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">價值觀二選一</h1>
+          <p class="text-[11px] text-slate-500 font-medium">即時多人同步互動投票</p>
+        </div>
+      </div>
+
+      <!-- 房間代碼與功能按鈕 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-room-modal" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer" title="切換或建立房間">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="conn-dot"></span>
+          <span class="text-slate-500">房間：</span>
+          <span id="display-room-code" class="font-bold text-indigo-600 tracking-wider">LOBBY</span>
+          <i class="fa-solid fa-pen-to-square text-xs text-slate-400 ml-0.5"></i>
+        </button>
+
+        <button id="btn-manage-players" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-xs sm:text-sm font-medium transition cursor-pointer" title="管理成員或移除離線者">
+          <i class="fa-solid fa-users-gear"></i>
+          <span class="hidden sm:inline">成員管理</span>
+          <span id="header-player-count" class="bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-full text-xs font-bold">0</span>
+        </button>
+
+        <button id="btn-reset-modal" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs sm:text-sm font-medium transition cursor-pointer" title="重置進度">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">重置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+    
+    <!-- 載入中畫面 -->
+    <div id="view-loading" class="glass-card rounded-3xl p-10 shadow-xl text-center animate-enter">
+      <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-slate-600 font-medium">正在連線至即時互動大廳...</p>
+    </div>
+
+    <!-- 畫面 1：未加入前輸入暱稱 -->
+    <div id="view-join" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <div class="text-center max-w-md mx-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold mb-4">
+          <i class="fa-solid fa-sparkles"></i> 沒有標準答案的選擇題
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-3 tracking-tight">歡迎加入互動投票</h2>
+        <p class="text-slate-500 text-sm sm:text-base mb-8 leading-relaxed">
+          共有 7 道生活與價值觀的二選一情境題。<br>請先輸入您的暱稱，與大家同步進行作答與討論！
+        </p>
+
+        <form id="form-join" class="space-y-4">
+          <div class="text-left">
+            <label for="input-nickname" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">您的顯示名稱 / 暱稱</label>
+            <input 
+              type="text" 
+              id="input-nickname" 
+              maxlength="16"
+              placeholder="例如：小明、珍奶半糖、路過的貓..." 
+              required
+              autocomplete="off"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none text-base font-medium text-slate-800 transition placeholder:text-slate-400"
+            />
+          </div>
+          <button 
+            type="submit" 
+            id="btn-submit-join"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition transform active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>加入遊戲大廳</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- 目前在線預覽 -->
+        <div class="mt-8 pt-6 border-t border-slate-200/70">
+          <p class="text-xs text-slate-400 font-medium mb-2.5">目前房間 (<span id="join-room-label" class="font-bold text-slate-600">LOBBY</span>) 內已有 <span id="join-preview-count" class="text-indigo-600 font-bold">0</span> 位參加者</p>
+          <div id="join-preview-list" class="flex flex-wrap justify-center gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 2：等待大廳 (Lobby) -->
+    <div id="view-lobby" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">等待開始</span>
+            <span class="text-xs text-slate-400">共 7 題二選一</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">參加者已就緒大廳</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-indigo-50/80 px-4 py-2.5 rounded-2xl border border-indigo-100">
+          <span class="text-xs text-slate-500">您的身分：</span>
+          <span id="lobby-my-name" class="font-bold text-indigo-700 text-sm"></span>
+          <button id="btn-leave-room" class="ml-2 text-xs text-slate-400 hover:text-rose-500 underline cursor-pointer">退出</button>
+        </div>
+      </div>
+
+      <!-- 參加者名單區塊 -->
+      <div class="my-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-users text-indigo-500"></i>
+            目前在線參加者 (<span id="lobby-player-count" class="text-indigo-600">0</span> 人)
+          </h3>
+          <span class="text-xs text-slate-400">可點擊右上角「房間」分享代碼</span>
+        </div>
+        
+        <div id="lobby-player-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 min-h-[100px] p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60">
+          <!-- 動態產生參加者卡片 -->
+        </div>
+      </div>
+
+      <!-- 開始按鈕 -->
+      <div class="pt-2">
+        <button 
+          id="btn-start-game"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition transform active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2.5"
+        >
+          <i class="fa-solid fa-play"></i>
+          <span>所有人已到齊，開始作答（進入第 1 題）</span>
+        </button>
+        <p class="text-center text-xs text-slate-400 mt-3">點擊後，所有在線參加者的畫面將同步進入第 1 題</p>
+      </div>
+    </div>
+
+    <!-- 畫面 3：作答階段 (Question View) -->
+    <div id="view-question" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <!-- 頂部題號與進度條 -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-xs font-bold mb-2">
+          <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700" id="q-badge">第 1 / 7 題</span>
+          <span class="text-slate-400">依直覺選擇即可，沒有標準答案</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500" style="width: 14.28%"></div>
+        </div>
+      </div>
+
+      <!-- 題目情境描述 -->
+      <div class="mb-8">
+        <h2 id="q-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug tracking-tight">
+          題目載入中...
+        </h2>
+      </div>
+
+      <!-- A / B 兩個大選項按鈕 -->
+      <div class="grid grid-cols-1 gap-4 mb-8">
+        <!-- 選項 A -->
+        <button 
+          id="btn-choice-A" 
+          data-choice="A"
+          class="option-card group text-left p-5 sm:p-6 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 focus:outline-none cursor-pointer relative overflow-hidden"
+        >
+          <div class="flex items-start gap-4">
+            <div id="badge-choice-A" class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white font-black text-lg flex items-center justify-center shrink-0 transition-colors">
+              A
+            </div>
+            <div class="flex-1 pt-1">
+              <p id="text-choice-A" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed"></p>
+            </div>
+            <div id="check-choice-A" class="hidden text-indigo-600 text-xl pt-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+        </button>
+
+        <!-- 選項 B -->
+        <button 
+          id="btn-choice-B" 
+          data-choice="B"
+          class="option-card group text-left p-5 sm:p-6 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 focus:outline-none cursor-pointer relative overflow-hidden"
+        >
+          <div class="flex items-start gap-4">
+            <div id="badge-choice-B" class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white font-black text-lg flex items-center justify-center shrink-0 transition-colors">
+              B
+            </div>
+            <div class="flex-1 pt-1">
+              <p id="text-choice-B" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed"></p>
+            </div>
+            <div id="check-choice-B" class="hidden text-rose-600 text-xl pt-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- 即時作答進度狀態區 -->
+      <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600"></span>
+            </span>
+            <span class="text-sm font-bold text-slate-700">即時作答進度</span>
+          </div>
+          <span class="text-sm font-black text-indigo-600 bg-indigo-50 px-3 py-0.5 rounded-full">
+            已作答 <span id="q-answered-count">0</span> / <span id="q-total-count">0</span> 人
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-100">
+            <p class="font-bold text-emerald-600 mb-1.5 flex items-center gap-1">
+              <i class="fa-solid fa-check"></i> 已完成作答：
+            </p>
+            <div id="q-answered-list" class="flex flex-wrap gap-1.5 text-slate-600">
+              <span class="text-slate-400">尚無人作答</span>
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-100">
+            <p class="font-bold text-amber-600 mb-1.5 flex items-center gap-1">
+              <i class="fa-regular fa-clock"></i> 思考中（尚未作答）：
+            </p>
+            <div id="q-pending-list" class="flex flex-wrap gap-1.5 text-slate-600">
+              <span class="text-slate-400">無</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-3 text-center">
+          當所有在線參加者皆完成選擇後，系統將自動同步揭曉結果！
+        </p>
+      </div>
+    </div>
+
+    <!-- 畫面 4：本題選擇結果畫面 (Results & Ready for Next) -->
+    <div id="view-results" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold" id="res-badge">第 1 / 7 題 · 投票結果</span>
+        <span class="text-xs font-medium text-slate-400">全員已完成作答</span>
+      </div>
+
+      <h2 id="res-title" class="text-lg sm:text-xl font-black text-slate-900 mb-5 leading-snug"></h2>
+
+      <!-- 🎤 本題邀請分享者聚光燈卡片 -->
+      <div id="speaker-spotlight-card" class="mb-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 border-2 border-amber-300/80 shadow-md shadow-amber-100/60 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black shadow-xs">
+            <span>🎤</span> 本題邀請分享者
+          </span>
+          <span id="speaker-pool-progress" class="text-xs font-bold text-amber-800 bg-amber-200/60 px-2.5 py-1 rounded-full">
+            已分享過：0 / 0 人
+          </span>
+        </div>
+
+        <!-- 抽中特定分享者時的顯示內容 -->
+        <div id="speaker-selected-content">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md shadow-amber-200">
+              <i class="fa-solid fa-microphone-lines"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-sm font-bold text-slate-600">邀請</span>
+                <span id="speaker-name" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">---</span>
+                <span id="speaker-is-me-badge" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black animate-bounce">
+                  就是你！請跟大家分享你的想法吧 ✨
+                </span>
+              </div>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                分享為什麼選擇
+                <span id="speaker-choice-badge" class="inline-block font-black px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 mx-0.5">
+                  ---
+                </span>
+                ？
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全員皆已抽過一輪時的彈性提示 -->
+        <div id="speaker-exhausted-content" class="hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center shrink-0 text-lg">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <div>
+                <p class="font-black text-slate-800 text-sm sm:text-base">本輪所有人都已分享過囉！大家自由交流 💬</p>
+                <p class="text-xs text-slate-600 mt-0.5">參加人數少於題數，所有成員皆已輪流分享完畢。</p>
+              </div>
+            </div>
+            <button id="btn-reshuffle-speakers" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0 self-start sm:self-center">
+              <i class="fa-solid fa-shuffle mr-1"></i> 重新洗牌抽籤池並抽一人
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結果對比卡片區 -->
+      <div class="space-y-4 mb-8">
+        <!-- 選項 A 結果 -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-indigo-100 shadow-sm">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">A</span>
+              <p id="res-text-A" class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="res-pct-A" class="text-xl sm:text-2xl font-black text-indigo-600">0%</span>
+              <p class="text-xs font-bold text-slate-400"><span id="res-count-A">0</span> 票</p>
+            </div>
+          </div>
+          <!-- 百分比長條 -->
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden my-3">
+            <div id="res-bar-A" class="bar-fill h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full" style="width: 0%"></div>
+          </div>
+          <!-- 選擇 A 的人名標籤 -->
+          <div class="pt-1">
+            <p class="text-xs font-bold text-slate-400 mb-1.5">選擇 A 的參加者：</p>
+            <div id="res-voters-A" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 選項 B 結果 -->
+        <div class="p-5 rounded-2xl bg-white border-2 border-rose-100 shadow-sm">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">B</span>
+              <p id="res-text-B" class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="res-pct-B" class="text-xl sm:text-2xl font-black text-rose-600">0%</span>
+              <p class="text-xs font-bold text-slate-400"><span id="res-count-B">0</span> 票</p>
+            </div>
+          </div>
+          <!-- 百分比長條 -->
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden my-3">
+            <div id="res-bar-B" class="bar-fill h-full bg-gradient-to-r from-rose-500 to-rose-600 rounded-full" style="width: 0%"></div>
+          </div>
+          <!-- 選擇 B 的人名標籤 -->
+          <div class="pt-1">
+            <p class="text-xs font-bold text-slate-400 mb-1.5">選擇 B 的參加者：</p>
+            <div id="res-voters-B" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下一題同步按鈕與準備狀態 -->
+      <div class="pt-2 border-t border-slate-200/70">
+        <button 
+          id="btn-next-question"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 transition transform active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="btn-next-label">下一題</span>
+          <i class="fa-solid fa-arrow-right" id="btn-next-icon"></i>
+        </button>
+
+        <!-- 下一題準備進度 -->
+        <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span class="text-slate-600">準備進入下一題進度：</span>
+            <span class="text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+              已點擊 <span id="next-ready-count">0</span> / <span id="next-total-count">0</span> 人
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-amber-600">尚未點擊：</span>
+            <div id="next-pending-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2 text-center">所有在線參加者都按了「下一題」後，將自動同步跳轉！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 5：最終總結畫面 (Summary View) -->
+    <div id="view-summary" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl animate-enter">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-200 text-2xl">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold">全部 7 題已完成</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">最終選擇總回顧</h2>
+        <p class="text-sm text-slate-500 mt-1">看看大家在「當下享受」與「長遠未來」之間的價值觀分布！</p>
+      </div>
+
+      <!-- 7 題完整回顧列表 -->
+      <div id="summary-list" class="space-y-4 mb-8">
+        <!-- 動態生成 7 題卡片 -->
+      </div>
+
+      <!-- 重新開始按鈕區 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-200/70">
+        <button 
+          id="btn-replay-same-players"
+          class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>原班人馬再玩一次</span>
+        </button>
+        <button 
+          id="btn-reset-all-players"
+          class="py-3.5 px-5 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-bold text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-trash-can"></i>
+          <span>清空所有玩家重新開始</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 彈跳視窗 (Modals) ==================== -->
+
+  <!-- 1. 切換 / 建立房間 Modal -->
+  <div id="modal-room" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-door-open text-indigo-600"></i> 切換或建立房間
+        </h3>
+        <button class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        輸入相同的「房間代碼」即可與朋友連線至同一個互動房間。預設共用大廳代碼為 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-indigo-600">LOBBY</code>。
+      </p>
+      <form id="form-room" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">房間代碼（英數字皆可）</label>
+          <div class="flex gap-2">
+            <input 
+              type="text" 
+              id="input-room-code" 
+              maxlength="12"
+              placeholder="例如：TEAM01"
+              class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold uppercase text-slate-800"
+              required
+            />
+            <button type="button" id="btn-random-room" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-dice"></i> 隨機產生
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-join-default-lobby" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+            回到預設大廳
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+            確認進入房間
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 成員管理 / 剔除離線玩家 Modal -->
+  <div id="modal-players" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-users-gear text-amber-500"></i> 房間成員管理
+        </h3>
+        <button class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        若活動現場有參加者中途關閉網頁或離線，可在此將其「移除」，避免系統一直等待該位玩家作答或點擊下一題。
+      </p>
+      <div id="modal-player-list" class="max-h-64 overflow-y-auto space-y-2 pr-1">
+        <!-- 動態列出成員與移除按鈕 -->
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-100 text-right">
+        <button class="btn-close-modal px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold cursor-pointer">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 重置進度確認 Modal (不使用原生 confirm) -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-enter">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> 重置房間進度
+        </h3>
+        <button class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+        請選擇您要執行的重置方式（此操作會即時同步影響目前房間內的所有人）：
+      </p>
+      <div class="space-y-3">
+        <button id="btn-confirm-soft-reset" class="w-full text-left p-4 rounded-2xl border-2 border-indigo-100 hover:border-indigo-400 bg-indigo-50/40 transition cursor-pointer">
+          <p class="font-bold text-indigo-700 text-sm">1. 保留名單，回到等待大廳重玩</p>
+          <p class="text-xs text-slate-500 mt-0.5">清空所有人的作答紀錄，但保留目前在線參加者名單。</p>
+        </button>
+        <button id="btn-confirm-hard-reset" class="w-full text-left p-4 rounded-2xl border-2 border-rose-100 hover:border-rose-400 bg-rose-50/40 transition cursor-pointer">
+          <p class="font-bold text-rose-700 text-sm">2. 徹底清空所有玩家與紀錄</p>
+          <p class="text-xs text-slate-500 mt-0.5">移除所有參加者與歷史紀錄，所有人需重新輸入暱稱加入。</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Toast 提示訊息 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- Firebase SDK & 應用程式核心邏輯 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. 內建完整 7 道題目與選項（逐字精準填入）
+    // ==========================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "忙了一整天，晚上回家又累又餓，明天還有重要工作。",
+        optionA: "現在有一碗熱騰騰的紅豆湯，吃完好好休息，明天再說。",
+        optionB: "忍住現在的享受，花時間準備一件對未來很重要的事。"
+      },
+      {
+        id: 2,
+        question: "公司有兩個職位讓你選擇，薪水與工作內容各有不同。",
+        optionA: "薪水多 8,000 元，但工作比較重複，發展空間有限。",
+        optionB: "薪水少 8,000 元，但能學到新技能，未來有更多發展機會。"
+      },
+      {
+        id: 3,
+        question: "你存了一筆錢，原本打算作為未來的重要預備金，最近卻很想買一樣東西。",
+        optionA: "買下期待很久的東西，享受現在的生活。",
+        optionB: "繼續存著，讓未來遇到需要時有更多選擇。"
+      },
+      {
+        id: 4,
+        question: "週末終於有一天完全空閒，剛好有兩個邀約。",
+        optionA: "和朋友去期待已久的旅行或聚餐，放鬆一下。",
+        optionB: "留下時間陪伴家人，或完成一直想做卻沒做的事情。"
+      },
+      {
+        id: 5,
+        question: "朋友突然找你幫忙，但你原本已經安排好自己的重要事情。",
+        optionA: "先幫朋友解決問題，自己的事延後再處理。",
+        optionB: "按照原定計畫完成自己的事，再找時間幫朋友。"
+      },
+      {
+        id: 6,
+        question: "有一個重要的聚會或活動，剛好和你期待已久的休閒安排撞期。",
+        optionA: "選擇自己期待已久的休閒活動。",
+        optionB: "選擇參加重要的聚會。"
+      },
+      {
+        id: 7,
+        question: "如果現在有兩份禮物讓你選，你只能拿一份。",
+        optionA: "一份價值 5,000 元、今天就可以帶回家的禮物。",
+        optionB: "一份價值無法立即估算，但可能對未來人生有重大幫助的機會。"
+      }
+    ];
+
+    // ==========================================
+    // 2. Firebase 初始化與狀態管理
+    // ==========================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 狀態變數
+    let currentUser = null;
+    // 支援同一台裝置開啟多個分頁測試：為每個分頁產生獨立的 participantId
+    let participantId = sessionStorage.getItem('vote_participant_id');
+    if (!participantId) {
+      participantId = 'p_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+      sessionStorage.setItem('vote_participant_id', participantId);
+    }
+
+    // 從 URL hash 讀取房間代碼，預設為 LOBBY
+    function getInitialRoomCode() {
+      const hash = window.location.hash.replace('#', '').trim().toUpperCase();
+      return hash && /^[A-Z0-9_-]{1,12}$/.test(hash) ? hash : 'LOBBY';
+    }
+
+    let currentRoomCode = getInitialRoomCode();
+    let roomState = {
+      status: 'lobby', // 'lobby' | 'question' | 'results' | 'summary'
+      currentQuestion: 1, // 1 ~ 7
+      pickedSpeakers: [], // 記錄整個遊戲中已被抽過分享的參加者 ID 清單
+      speakerByQuestion: {}, // 記錄每題抽出的分享者，例如 { "1": "p_xxx" }
+      updatedAt: Date.now()
+    };
+    let playersMap = {}; // { [participantId]: { id, name, answers: { "1": "A" }, nextReadyFor: 1, joinedAt } }
+    let unsubRoom = null;
+    let unsubPlayers = null;
+    let isAutoAdvancing = false;
+
+    // ==========================================
+    // 3. UI 工具函式 (Toast 與畫面切換)
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bgMap = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `${bgMap[type] || bgMap.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 animate-enter`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    const ALL_VIEWS = ['view-loading', 'view-join', 'view-lobby', 'view-question', 'view-results', 'view-summary'];
+    function switchView(viewId) {
+      ALL_VIEWS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === viewId) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ==========================================
+    // 4. Firestore 路徑與即時監聽 (遵守嚴格規範)
+    // ==========================================
+    function getRoomDocRef(roomCode) {
+      return doc(db, 'artifacts', appId, 'public', 'data', `rooms_${roomCode}`, 'state');
+    }
+
+    function getPlayersColRef(roomCode) {
+      return collection(db, 'artifacts', appId, 'public', 'data', `players_${roomCode}`);
+    }
+
+    function getPlayerDocRef(roomCode, pId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', `players_${roomCode}`, pId);
+    }
+
+    async function subscribeToRoom(roomCode) {
+      if (!currentUser) return;
+
+      // 清除舊監聽
+      if (unsubRoom) unsubRoom();
+      if (unsubPlayers) unsubPlayers();
+
+      currentRoomCode = roomCode;
+      window.location.hash = roomCode === 'LOBBY' ? '' : roomCode;
+      document.getElementById('display-room-code').textContent = roomCode;
+      document.getElementById('join-room-label').textContent = roomCode;
+
+      switchView('view-loading');
+
+      const roomRef = getRoomDocRef(roomCode);
+      // 確保房間狀態文件存在
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          await setDoc(roomRef, {
+            status: 'lobby',
+            currentQuestion: 1,
+            pickedSpeakers: [],
+            speakerByQuestion: {},
+            updatedAt: Date.now()
+          });
+        }
+      } catch (err) {
+        console.error("初始化房間失敗:", err);
+      }
+
+      // 監聽房間狀態
+      unsubRoom = onSnapshot(roomRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          roomState = {
+            ...data,
+            pickedSpeakers: Array.isArray(data.pickedSpeakers) ? data.pickedSpeakers : [],
+            speakerByQuestion: data.speakerByQuestion || {}
+          };
+        } else {
+          roomState = { status: 'lobby', currentQuestion: 1, pickedSpeakers: [], speakerByQuestion: {} };
+        }
+        renderApp();
+      }, (error) => {
+        console.error("監聽房間狀態錯誤:", error);
+        showToast("連線同步發生異常，請重新整理網頁", "error");
+      });
+
+      // 監聽房間內所有參加者
+      const playersCol = getPlayersColRef(roomCode);
+      unsubPlayers = onSnapshot(playersCol, (querySnap) => {
+        const nextMap = {};
+        querySnap.forEach((docItem) => {
+          nextMap[docItem.id] = docItem.data();
+        });
+        playersMap = nextMap;
+        checkAutoProgression();
+        renderApp();
+      }, (error) => {
+        console.error("監聽參加者錯誤:", error);
+      });
+    }
+
+    // ==========================================
+    // 5. 核心同步自動推進邏輯 (全員作答完 / 全員按下一題 + 原子化不重複抽籤)
+    // ==========================================
+    async function advanceToResultsWithSpeakerDraw(qNum) {
+      const roomRef = getRoomDocRef(currentRoomCode);
+      const qKey = String(qNum);
+      const currentPlayersSnapshot = Object.values(playersMap);
+
+      await runTransaction(db, async (transaction) => {
+        const roomSnap = await transaction.get(roomRef);
+        if (!roomSnap.exists()) return;
+
+        const data = roomSnap.data();
+        // 確保僅在目前仍處於該題作答階段時才執行推進與抽籤，防止多人重複觸發
+        if (data.status !== 'question' || (data.currentQuestion || 1) !== qNum) {
+          return;
+        }
+
+        const pickedSpeakers = Array.isArray(data.pickedSpeakers) ? [...data.pickedSpeakers] : [];
+        const speakerByQuestion = { ...(data.speakerByQuestion || {}) };
+
+        // 尚未為此題抽過分享者時，從在線且有作答的參加者中過濾掉已抽過的人
+        if (!speakerByQuestion[qKey]) {
+          const answeredPlayers = currentPlayersSnapshot.filter(
+            p => p.answers && (p.answers[qKey] === 'A' || p.answers[qKey] === 'B')
+          );
+          const candidatePool = answeredPlayers.length > 0 ? answeredPlayers : currentPlayersSnapshot;
+          const eligibleCandidates = candidatePool.filter(p => !pickedSpeakers.includes(p.id));
+
+          if (eligibleCandidates.length > 0) {
+            const randomIndex = Math.floor(Math.random() * eligibleCandidates.length);
+            const chosen = eligibleCandidates[randomIndex];
+            speakerByQuestion[qKey] = chosen.id;
+            pickedSpeakers.push(chosen.id);
+          } else {
+            // 全員都已被抽過一輪，標記為 EXHAUSTED 以便顯示自由交流提示
+            speakerByQuestion[qKey] = '__EXHAUSTED__';
+          }
+        }
+
+        transaction.update(roomRef, {
+          status: 'results',
+          pickedSpeakers,
+          speakerByQuestion,
+          updatedAt: Date.now()
+        });
+      });
+    }
+
+    async function checkAutoProgression() {
+      if (!currentUser || isAutoAdvancing) return;
+
+      const playerList = Object.values(playersMap);
+      if (playerList.length === 0) return;
+
+      const qNum = roomState.currentQuestion || 1;
+      const qKey = String(qNum);
+
+      // 條件 A：在作答階段，所有目前在線參加者皆已完成該題作答 -> 0.5 秒後原子化抽取分享者並跳轉結果畫面
+      if (roomState.status === 'question') {
+        const allAnswered = playerList.every(p => p.answers && (p.answers[qKey] === 'A' || p.answers[qKey] === 'B'));
+        if (allAnswered) {
+          isAutoAdvancing = true;
+          setTimeout(async () => {
+            try {
+              if (roomState.status === 'question' && roomState.currentQuestion === qNum) {
+                await advanceToResultsWithSpeakerDraw(qNum);
+              }
+            } catch (e) {
+              console.error("自動跳轉結果與抽籤失敗:", e);
+            } finally {
+              isAutoAdvancing = false;
+            }
+          }, 500);
+        }
+      }
+
+      // 條件 B：在結果階段，所有目前在線參加者皆已點擊「下一題」(nextReadyFor >= qNum) -> 0.5 秒後同步跳轉下一題或總結
+      if (roomState.status === 'results') {
+        const allReadyNext = playerList.every(p => (p.nextReadyFor || 0) >= qNum);
+        if (allReadyNext) {
+          isAutoAdvancing = true;
+          setTimeout(async () => {
+            try {
+              if (roomState.status === 'results' && roomState.currentQuestion === qNum) {
+                if (qNum < QUESTIONS.length) {
+                  await updateDoc(getRoomDocRef(currentRoomCode), {
+                    status: 'question',
+                    currentQuestion: qNum + 1,
+                    updatedAt: Date.now()
+                  });
+                } else {
+                  await updateDoc(getRoomDocRef(currentRoomCode), {
+                    status: 'summary',
+                    updatedAt: Date.now()
+                  });
+                }
+              }
+            } catch (e) {
+              console.error("自動跳轉下一題失敗:", e);
+            } finally {
+              isAutoAdvancing = false;
+            }
+          }, 500);
+        }
+      }
+    }
+
+    // ==========================================
+    // 6. 畫面渲染引擎 (Render Engine)
+    // ==========================================
+    function renderApp() {
+      const playerList = Object.values(playersMap).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const me = playersMap[participantId];
+
+      // 更新頂部成員管理按鈕
+      const btnManage = document.getElementById('btn-manage-players');
+      document.getElementById('header-player-count').textContent = playerList.length;
+      if (playerList.length > 0) {
+        btnManage.classList.remove('hidden');
+        btnManage.classList.add('flex');
+      } else {
+        btnManage.classList.add('hidden');
+        btnManage.classList.remove('flex');
+      }
+
+      // 同步更新成員管理 Modal 內容
+      renderPlayerManagementModal(playerList);
+
+      // 尚未輸入暱稱加入此房間 -> 顯示加入畫面
+      if (!me) {
+        switchView('view-join');
+        document.getElementById('join-preview-count').textContent = playerList.length;
+        const previewListEl = document.getElementById('join-preview-list');
+        if (playerList.length === 0) {
+          previewListEl.innerHTML = `<span class="text-xs text-slate-400">目前尚無參加者，快來當第一位！</span>`;
+        } else {
+          previewListEl.innerHTML = playerList.map(p => `
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-2xs">
+              ${escapeHTML(p.name)}
+            </span>
+          `).join('');
+        }
+        return;
+      }
+
+      // 已加入房間，依據 roomState.status 渲染對應畫面
+      const status = roomState.status || 'lobby';
+      const qNum = Math.min(Math.max(roomState.currentQuestion || 1, 1), QUESTIONS.length);
+      const qData = QUESTIONS[qNum - 1];
+
+      if (status === 'lobby') {
+        switchView('view-lobby');
+        document.getElementById('lobby-my-name').textContent = me.name;
+        document.getElementById('lobby-player-count').textContent = playerList.length;
+
+        const grid = document.getElementById('lobby-player-grid');
+        grid.innerHTML = playerList.map(p => {
+          const isMe = p.id === participantId;
+          return `
+            <div class="flex items-center gap-2.5 p-2.5 rounded-xl ${isMe ? 'bg-indigo-50 border-2 border-indigo-300' : 'bg-white border border-slate-200/80'} shadow-2xs">
+              <div class="w-8 h-8 rounded-lg ${isMe ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">
+                ${escapeHTML(p.name.charAt(0))}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(p.name)}</p>
+                ${isMe ? '<span class="text-[10px] font-bold text-indigo-600">就是你</span>' : '<span class="text-[10px] text-emerald-600">已連線</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      else if (status === 'question') {
+        switchView('view-question');
+        document.getElementById('q-badge').textContent = `第 ${qNum} / ${QUESTIONS.length} 題`;
+        document.getElementById('q-progress-bar').style.width = `${(qNum / QUESTIONS.length) * 100}%`;
+        document.getElementById('q-title').textContent = qData.question;
+        document.getElementById('text-choice-A').textContent = qData.optionA;
+        document.getElementById('text-choice-B').textContent = qData.optionB;
+
+        const myAnswer = me.answers ? me.answers[String(qNum)] : null;
+        const btnA = document.getElementById('btn-choice-A');
+        const btnB = document.getElementById('btn-choice-B');
+        const checkA = document.getElementById('check-choice-A');
+        const checkB = document.getElementById('check-choice-B');
+        const badgeA = document.getElementById('badge-choice-A');
+        const badgeB = document.getElementById('badge-choice-B');
+
+        // 重設按鈕樣式
+        btnA.className = "option-card group text-left p-5 sm:p-6 rounded-2xl border-2 bg-white focus:outline-none cursor-pointer relative overflow-hidden " +
+          (myAnswer === 'A' ? "border-indigo-600 bg-indigo-50/40 ring-4 ring-indigo-500/10" : "border-slate-200 hover:border-indigo-400");
+        badgeA.className = "w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center shrink-0 transition-colors " +
+          (myAnswer === 'A' ? "bg-indigo-600 text-white" : "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white");
+        checkA.classList.toggle('hidden', myAnswer !== 'A');
+
+        btnB.className = "option-card group text-left p-5 sm:p-6 rounded-2xl border-2 bg-white focus:outline-none cursor-pointer relative overflow-hidden " +
+          (myAnswer === 'B' ? "border-rose-600 bg-rose-50/40 ring-4 ring-rose-500/10" : "border-slate-200 hover:border-rose-400");
+        badgeB.className = "w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center shrink-0 transition-colors " +
+          (myAnswer === 'B' ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white");
+        checkB.classList.toggle('hidden', myAnswer !== 'B');
+
+        // 統計已作答與未作答名單
+        const answeredPlayers = [];
+        const pendingPlayers = [];
+        playerList.forEach(p => {
+          const ans = p.answers ? p.answers[String(qNum)] : null;
+          if (ans === 'A' || ans === 'B') {
+            answeredPlayers.push(p);
+          } else {
+            pendingPlayers.push(p);
+          }
+        });
+
+        document.getElementById('q-answered-count').textContent = answeredPlayers.length;
+        document.getElementById('q-total-count').textContent = playerList.length;
+
+        document.getElementById('q-answered-list').innerHTML = answeredPlayers.length > 0
+          ? answeredPlayers.map(p => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">${escapeHTML(p.name)}</span>`).join('')
+          : `<span class="text-slate-400">尚無人作答</span>`;
+
+        document.getElementById('q-pending-list').innerHTML = pendingPlayers.length > 0
+          ? pendingPlayers.map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium">${escapeHTML(p.name)}</span>`).join('')
+          : `<span class="text-emerald-600 font-bold">全員完成！準備揭曉...</span>`;
+      }
+      else if (status === 'results') {
+        switchView('view-results');
+        document.getElementById('res-badge').textContent = `第 ${qNum} / ${QUESTIONS.length} 題 · 投票結果`;
+        document.getElementById('res-title').textContent = qData.question;
+        document.getElementById('res-text-A').textContent = qData.optionA;
+        document.getElementById('res-text-B').textContent = qData.optionB;
+
+        // 渲染「本題邀請分享者」聚光燈卡片
+        const qKey = String(qNum);
+        const pickedList = Array.isArray(roomState.pickedSpeakers) ? roomState.pickedSpeakers : [];
+        const activePickedCount = playerList.filter(p => pickedList.includes(p.id)).length;
+        document.getElementById('speaker-pool-progress').textContent = `已分享過：${activePickedCount} / ${playerList.length} 人`;
+
+        const speakerId = roomState.speakerByQuestion ? roomState.speakerByQuestion[qKey] : null;
+        const speakerPlayer = speakerId && speakerId !== '__EXHAUSTED__' ? playersMap[speakerId] : null;
+
+        const selectedContentEl = document.getElementById('speaker-selected-content');
+        const exhaustedContentEl = document.getElementById('speaker-exhausted-content');
+
+        if (speakerPlayer) {
+          selectedContentEl.classList.remove('hidden');
+          exhaustedContentEl.classList.add('hidden');
+
+          document.getElementById('speaker-name').textContent = speakerPlayer.name;
+          const isMe = speakerPlayer.id === participantId;
+          document.getElementById('speaker-is-me-badge').classList.toggle('hidden', !isMe);
+
+          const speakerAns = speakerPlayer.answers ? speakerPlayer.answers[qKey] : null;
+          const choiceBadgeEl = document.getElementById('speaker-choice-badge');
+          if (speakerAns === 'A') {
+            choiceBadgeEl.textContent = `A（${qData.optionA}）`;
+            choiceBadgeEl.className = "inline-block font-black px-2.5 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 mx-0.5 text-xs sm:text-sm";
+          } else if (speakerAns === 'B') {
+            choiceBadgeEl.textContent = `B（${qData.optionB}）`;
+            choiceBadgeEl.className = "inline-block font-black px-2.5 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 mx-0.5 text-xs sm:text-sm";
+          } else {
+            choiceBadgeEl.textContent = "此題的選擇";
+          }
+        } else {
+          // 所有人都已抽過一輪（或該分享者已離開房間）
+          selectedContentEl.classList.add('hidden');
+          exhaustedContentEl.classList.remove('hidden');
+        }
+
+        const votersA = [];
+        const votersB = [];
+        playerList.forEach(p => {
+          const ans = p.answers ? p.answers[String(qNum)] : null;
+          if (ans === 'A') votersA.push(p);
+          else if (ans === 'B') votersB.push(p);
+        });
+
+        const totalVotes = votersA.length + votersB.length;
+        const pctA = totalVotes > 0 ? Math.round((votersA.length / totalVotes) * 100) : 0;
+        const pctB = totalVotes > 0 ? Math.round((votersB.length / totalVotes) * 100) : 0;
+
+        document.getElementById('res-count-A').textContent = votersA.length;
+        document.getElementById('res-pct-A').textContent = `${pctA}%`;
+        document.getElementById('res-bar-A').style.width = `${pctA}%`;
+
+        document.getElementById('res-count-B').textContent = votersB.length;
+        document.getElementById('res-pct-B').textContent = `${pctB}%`;
+        document.getElementById('res-bar-B').style.width = `${pctB}%`;
+
+        document.getElementById('res-voters-A').innerHTML = votersA.length > 0
+          ? votersA.map(p => `
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${p.id === participantId ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/70'}">
+                ${escapeHTML(p.name)}${p.id === participantId ? ' (你)' : ''}
+              </span>
+            `).join('')
+          : `<span class="text-xs text-slate-400 italic">沒有人選擇此項</span>`;
+
+        document.getElementById('res-voters-B').innerHTML = votersB.length > 0
+          ? votersB.map(p => `
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${p.id === participantId ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-700 border border-rose-200/70'}">
+                ${escapeHTML(p.name)}${p.id === participantId ? ' (你)' : ''}
+              </span>
+            `).join('')
+          : `<span class="text-xs text-slate-400 italic">沒有人選擇此項</span>`;
+
+        // 下一題按鈕狀態
+        const isMeReady = (me.nextReadyFor || 0) >= qNum;
+        const btnNext = document.getElementById('btn-next-question');
+        const nextLabel = document.getElementById('btn-next-label');
+        const nextIcon = document.getElementById('btn-next-icon');
+        const isLastQ = qNum >= QUESTIONS.length;
+
+        if (isMeReady) {
+          btnNext.disabled = true;
+          btnNext.className = "w-full py-4 px-6 rounded-2xl bg-emerald-600 text-white font-bold text-base sm:text-lg shadow-md cursor-default flex items-center justify-center gap-2 opacity-95";
+          nextLabel.textContent = "已準備好，等待其他人...";
+          nextIcon.className = "fa-solid fa-check";
+        } else {
+          btnNext.disabled = false;
+          btnNext.className = "w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 transition transform active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2";
+          nextLabel.textContent = isLastQ ? "查看最終總結" : "下一題";
+          nextIcon.className = "fa-solid fa-arrow-right";
+        }
+
+        // 準備進入下一題的人數與名單
+        const readyPlayers = playerList.filter(p => (p.nextReadyFor || 0) >= qNum);
+        const notReadyPlayers = playerList.filter(p => (p.nextReadyFor || 0) < qNum);
+
+        document.getElementById('next-ready-count').textContent = readyPlayers.length;
+        document.getElementById('next-total-count').textContent = playerList.length;
+
+        document.getElementById('next-pending-list').innerHTML = notReadyPlayers.length > 0
+          ? notReadyPlayers.map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800 font-bold">${escapeHTML(p.name)}</span>`).join('')
+          : `<span class="text-emerald-600 font-bold">全員已點擊！即將跳轉...</span>`;
+      }
+      else if (status === 'summary') {
+        switchView('view-summary');
+        const summaryEl = document.getElementById('summary-list');
+        summaryEl.innerHTML = QUESTIONS.map((q) => {
+          const qKey = String(q.id);
+          const vA = playerList.filter(p => p.answers && p.answers[qKey] === 'A');
+          const vB = playerList.filter(p => p.answers && p.answers[qKey] === 'B');
+          const total = vA.length + vB.length;
+          const pA = total > 0 ? Math.round((vA.length / total) * 100) : 0;
+          const pB = total > 0 ? Math.round((vB.length / total) * 100) : 0;
+
+          return `
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">第 ${q.id} 題</span>
+              </div>
+              <p class="font-bold text-slate-900 text-sm sm:text-base mb-4">${escapeHTML(q.question)}</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- A 總結 -->
+                <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-100">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="font-black text-indigo-700 text-xs">選項 A（${vA.length} 人 · ${pA}%）</span>
+                  </div>
+                  <p class="text-xs text-slate-700 font-medium mb-2.5 leading-relaxed">${escapeHTML(q.optionA)}</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${vA.length > 0 
+                      ? vA.map(p => `<span class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 text-[11px] font-bold">${escapeHTML(p.name)}</span>`).join('')
+                      : `<span class="text-[11px] text-slate-400">無人選擇</span>`}
+                  </div>
+                </div>
+
+                <!-- B 總結 -->
+                <div class="p-3.5 rounded-xl bg-rose-50/50 border border-rose-100">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="font-black text-rose-700 text-xs">選項 B（${vB.length} 人 · ${pB}%）</span>
+                  </div>
+                  <p class="text-xs text-slate-700 font-medium mb-2.5 leading-relaxed">${escapeHTML(q.optionB)}</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${vB.length > 0 
+                      ? vB.map(p => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-700 text-[11px] font-bold">${escapeHTML(p.name)}</span>`).join('')
+                      : `<span class="text-[11px] text-slate-400">無人選擇</span>`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderPlayerManagementModal(playerList) {
+      const listEl = document.getElementById('modal-player-list');
+      if (playerList.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-6">目前房間內沒有任何成員</p>`;
+        return;
+      }
+      const pickedList = Array.isArray(roomState.pickedSpeakers) ? roomState.pickedSpeakers : [];
+      listEl.innerHTML = playerList.map(p => {
+        const isMe = p.id === participantId;
+        const hasSpoken = pickedList.includes(p.id);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${hasSpoken ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center shrink-0">
+                ${escapeHTML(p.name.charAt(0))}
+              </div>
+              <div class="truncate">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-sm font-bold text-slate-800 truncate">
+                    ${escapeHTML(p.name)} ${isMe ? '<span class="text-xs text-indigo-600">(你)</span>' : ''}
+                  </p>
+                  ${hasSpoken
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">🎤 已分享過</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-500 text-[10px] font-medium">尚未抽中</span>'}
+                </div>
+              </div>
+            </div>
+            <button 
+              type="button"
+              data-kick-id="${p.id}"
+              data-kick-name="${escapeHTML(p.name)}"
+              class="btn-kick-player px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition cursor-pointer shrink-0"
+            >
+              移除
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // 綁定移除按鈕事件
+      listEl.querySelectorAll('.btn-kick-player').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.getAttribute('data-kick-id');
+          const targetName = btn.getAttribute('data-kick-name');
+          try {
+            await deleteDoc(getPlayerDocRef(currentRoomCode, targetId));
+            showToast(`已移除成員「${targetName}」`, 'info');
+          } catch (err) {
+            console.error("移除成員失敗:", err);
+            showToast("移除失敗，請稍後再試", "error");
+          }
+        });
+      });
+    }
+
+    // ==========================================
+    // 7. 使用者互動事件綁定
+    // ==========================================
+
+    // (1) 填寫暱稱加入遊戲
+    document.getElementById('form-join').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const input = document.getElementById('input-nickname');
+      const nickname = input.value.trim();
+      if (!nickname) return;
+
+      const btn = document.getElementById('btn-submit-join');
+      btn.disabled = true;
+
+      try {
+        await setDoc(getPlayerDocRef(currentRoomCode, participantId), {
+          id: participantId,
+          name: nickname,
+          answers: {},
+          nextReadyFor: 0,
+          joinedAt: Date.now()
+        });
+        showToast(`歡迎加入，${nickname}！`, 'success');
+      } catch (err) {
+        console.error("加入失敗:", err);
+        showToast("加入房間失敗，請檢查網路連線", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // (2) 退出房間（刪除自己的玩家文件）
+    document.getElementById('btn-leave-room').addEventListener('click', async () => {
+      if (!currentUser) return;
+      try {
+        await deleteDoc(getPlayerDocRef(currentRoomCode, participantId));
+        showToast("已離開大廳", "info");
+      } catch (err) {
+        console.error("離開失敗:", err);
+      }
+    });
+
+    // (3) 大廳點擊「開始作答（進入第 1 題）」
+    document.getElementById('btn-start-game').addEventListener('click', async () => {
+      if (!currentUser) return;
+      try {
+        await updateDoc(getRoomDocRef(currentRoomCode), {
+          status: 'question',
+          currentQuestion: 1,
+          pickedSpeakers: [],
+          speakerByQuestion: {},
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error("開始遊戲失敗:", err);
+        showToast("無法開始遊戲，請重試", "error");
+      }
+    });
+
+    // (3.5) 全員已分享過一輪時，彈性重新洗牌抽籤池並抽出一位分享者
+    document.getElementById('btn-reshuffle-speakers').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const qNum = roomState.currentQuestion || 1;
+      const qKey = String(qNum);
+      const roomRef = getRoomDocRef(currentRoomCode);
+      const currentPlayersSnapshot = Object.values(playersMap);
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const roomSnap = await transaction.get(roomRef);
+          if (!roomSnap.exists()) return;
+          const data = roomSnap.data();
+          const speakerByQuestion = { ...(data.speakerByQuestion || {}) };
+
+          const answeredPlayers = currentPlayersSnapshot.filter(
+            p => p.answers && (p.answers[qKey] === 'A' || p.answers[qKey] === 'B')
+          );
+          const candidatePool = answeredPlayers.length > 0 ? answeredPlayers : currentPlayersSnapshot;
+          if (candidatePool.length === 0) return;
+
+          const randomIndex = Math.floor(Math.random() * candidatePool.length);
+          const chosen = candidatePool[randomIndex];
+          speakerByQuestion[qKey] = chosen.id;
+
+          transaction.update(roomRef, {
+            pickedSpeakers: [chosen.id],
+            speakerByQuestion,
+            updatedAt: Date.now()
+          });
+        });
+        showToast("已重新洗牌並抽出本題分享者！", "success");
+      } catch (err) {
+        console.error("重新洗牌抽籤失敗:", err);
+        showToast("重新抽籤失敗，請稍後再試", "error");
+      }
+    });
+
+    // (4) 作答選擇 A 或 B
+    async function handleVoteChoice(choice) {
+      if (!currentUser) return;
+      const qNum = roomState.currentQuestion || 1;
+      try {
+        await updateDoc(getPlayerDocRef(currentRoomCode, participantId), {
+          [`answers.${qNum}`]: choice
+        });
+      } catch (err) {
+        console.error("投票失敗:", err);
+        showToast("送出選擇失敗，請再點一次", "error");
+      }
+    }
+    document.getElementById('btn-choice-A').addEventListener('click', () => handleVoteChoice('A'));
+    document.getElementById('btn-choice-B').addEventListener('click', () => handleVoteChoice('B'));
+
+    // (5) 結果畫面點擊「下一題 / 查看最終總結」
+    document.getElementById('btn-next-question').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const qNum = roomState.currentQuestion || 1;
+      try {
+        await updateDoc(getPlayerDocRef(currentRoomCode, participantId), {
+          nextReadyFor: qNum
+        });
+      } catch (err) {
+        console.error("標記下一題準備失敗:", err);
+        showToast("操作失敗，請重試", "error");
+      }
+    });
+
+    // (6) 重置功能：保留玩家重玩 vs 清空所有玩家
+    async function softResetRoom() {
+      if (!currentUser) return;
+      try {
+        const playerIds = Object.keys(playersMap);
+        for (const pId of playerIds) {
+          await updateDoc(getPlayerDocRef(currentRoomCode, pId), {
+            answers: {},
+            nextReadyFor: 0
+          });
+        }
+        await setDoc(getRoomDocRef(currentRoomCode), {
+          status: 'lobby',
+          currentQuestion: 1,
+          pickedSpeakers: [],
+          speakerByQuestion: {},
+          updatedAt: Date.now()
+        });
+        closeAllModals();
+        showToast("已重置作答與抽籤紀錄，回到等待大廳！", "success");
+      } catch (err) {
+        console.error("軟重置失敗:", err);
+        showToast("重置失敗，請稍後再試", "error");
+      }
+    }
+
+    async function hardResetRoom() {
+      if (!currentUser) return;
+      try {
+        const playerIds = Object.keys(playersMap);
+        for (const pId of playerIds) {
+          await deleteDoc(getPlayerDocRef(currentRoomCode, pId));
+        }
+        await setDoc(getRoomDocRef(currentRoomCode), {
+          status: 'lobby',
+          currentQuestion: 1,
+          pickedSpeakers: [],
+          speakerByQuestion: {},
+          updatedAt: Date.now()
+        });
+        closeAllModals();
+        showToast("已徹底清空所有玩家與紀錄！", "warning");
+      } catch (err) {
+        console.error("硬重置失敗:", err);
+        showToast("重置失敗，請稍後再試", "error");
+      }
+    }
+
+    document.getElementById('btn-replay-same-players').addEventListener('click', softResetRoom);
+    document.getElementById('btn-reset-all-players').addEventListener('click', hardResetRoom);
+    document.getElementById('btn-confirm-soft-reset').addEventListener('click', softResetRoom);
+    document.getElementById('btn-confirm-hard-reset').addEventListener('click', hardResetRoom);
+
+    // (7) Modals 控制邏輯
+    function closeAllModals() {
+      document.getElementById('modal-room').classList.add('hidden');
+      document.getElementById('modal-players').classList.add('hidden');
+      document.getElementById('modal-reset').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.btn-close-modal').forEach(btn => {
+      btn.addEventListener('click', closeAllModals);
+    });
+
+    document.getElementById('btn-room-modal').addEventListener('click', () => {
+      document.getElementById('input-room-code').value = currentRoomCode;
+      document.getElementById('modal-room').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-manage-players').addEventListener('click', () => {
+      document.getElementById('modal-players').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-reset-modal').addEventListener('click', () => {
+      document.getElementById('modal-reset').classList.remove('hidden');
+    });
+
+    // 隨機產生 4 碼房間號
+    document.getElementById('btn-random-room').addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('input-room-code').value = code;
+    });
+
+    document.getElementById('btn-join-default-lobby').addEventListener('click', () => {
+      closeAllModals();
+      if (currentRoomCode !== 'LOBBY') {
+        subscribeToRoom('LOBBY');
+        showToast("已切換至預設共用大廳 (LOBBY)", "info");
+      }
+    });
+
+    document.getElementById('form-room').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('input-room-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!raw) {
+        showToast("請輸入有效的英數字房間代碼", "warning");
+        return;
+      }
+      closeAllModals();
+      if (raw !== currentRoomCode) {
+        subscribeToRoom(raw);
+        showToast(`已進入房間：${raw}`, "success");
+      }
+    });
+
+    // ==========================================
+    // 8. 啟動身份驗證並連線至資料庫 (RULE 3)
+    // ==========================================
+    async function initAuthAndApp() {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("身份驗證失敗，嘗試匿名登入:", err);
+        try {
+          await signInAnonymously(auth);
+        } catch (anonErr) {
+          console.error("匿名登入失敗:", anonErr);
+          showToast("資料庫連線失敗，請檢查網路設定", "error");
+        }
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        subscribeToRoom(currentRoomCode);
+      }
+    });
+
+    initAuthAndApp();
+  </script>
+</body>
+</html>
