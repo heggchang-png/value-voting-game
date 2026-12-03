@@ -622,7 +622,15 @@
     // 2. Firebase 初始化與狀態管理
     // ==========================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const firebaseConfig = JSON.parse(__firebase_config);
+const firebaseConfig = {
+      apiKey: "AIzaSyDwveCtara3LX3WOnXxwzTVNu88HKPU7cw",
+      authDomain: "value-voting-game.firebaseapp.com",
+      projectId: "value-voting-game",
+      storageBucket: "value-voting-game.firebasestorage.app",
+      messagingSenderId: "46345622239",
+      appId: "1:46345622239:web:a25ee15698e57ad346cf6a",
+      measurementId: "G-LKJBJD3DGE"
+    };
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
